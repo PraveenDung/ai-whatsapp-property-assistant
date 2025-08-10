@@ -2,7 +2,7 @@
 import { Session } from "../models/Session.js";
 import { qualifyTenant } from "../services/qualificationService.js";
 import { getById, allProperties } from "../services/propertyService.js";
-import { rankProperties } from "../services/ranker.js";
+import { rankWithHybrid } from "../services/ranker.js";
 import { propertyCard } from "../services/formatters.js";
 import { Booking } from "../models/Booking.js";
 import { getAvailableSlots, createViewing, updateViewing, cancelViewing } from "../services/calendarService.js";
@@ -24,12 +24,12 @@ import { aiExtract, aiPolishReply } from "../services/ai.js";
 export async function handleIncomingMessage(waNumber, text) {
     const botName = process.env.BOT_DISPLAY_NAME || "Praveen - Tranquility Homes";
     const msg = (text || "").trim();
-    let s = await (await Session.findOne({ waNumber })) || (await Session.create({ waNumber, intent: "start" }));
+    let s = (await Session.findOne({ waNumber })) || (await Session.create({ waNumber, intent: "start" }));
 
     // --- Global commands ---
     if (/^(reset|restart|start over)\b/i.test(msg)) {
         await Session.deleteOne({ waNumber });
-        s = await Session.create({ waNumber, intent: "start" });
+        s = await Session.create({ waNumber, intent: "qualify_contact" });
         return `All set - starting fresh. I’m ${botName}. 👋\nPlease share your *full name* and *email address*.\nExample: Jane Smith, jane@example.com`;
     }
 
@@ -73,14 +73,14 @@ export async function handleIncomingMessage(waNumber, text) {
             `${i + 1}. ${new Date(sl.start).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`
         ).join("\n");
 
-        return `Sure — here are the next available times:\n${list}\n\nReply with a number (1-${slots.length}).`;
+        return `Sure - here are the next available times:\n${list}\n\nReply with a number (1-${slots.length}).`;
     }
 
     // 1) START -> ask for contact
     if (s.intent === "start") {
         s.intent = "qualify_contact";
         await s.save();
-        return `Hello! I’m ${botName}. I’d love to help you find a home in Leicester.\n\nCould you share your *full name* and *email address*?\nExample: Jane Smith, jane@example.com`;
+        return `Hello! I’m ${botName}. 👋I’d love to help you find a home in Leicester.\n\nCould you share your *full name* and *email address*?\nExample: Jane Smith, jane@example.com`;
     }
 
     // 2) CONTACT -> store name/email
@@ -182,7 +182,7 @@ export async function handleIncomingMessage(waNumber, text) {
         if (prelim.status === "rejected") {
             const maxHint = Math.floor(gross / 36);
             return aiPolishReply(
-                `Thanks for the info. Based on our criteria we can’t proceed.\nReason: ${prelim.reason}\nIf helpful, we can look around *£${maxHint}*/month instead.\nPlease share your preferences next: max rent, bedrooms, areas, and must-haves.`
+                `Thanks for the info. Based on our criteria we can’t proceed.\nReason: ${prelim.reason}`
             );
         }
         if (prelim.status === "followup") {
@@ -242,7 +242,7 @@ export async function handleIncomingMessage(waNumber, text) {
             );
         }
         if (finalQual.status === "followup") {
-            return aiPolishReply(`Great — preferences saved. Note: ${finalQual.reason}. Say “show options” for suitable homes.`);
+            return aiPolishReply(`Great - preferences saved. Note: ${finalQual.reason}. Say “show options” for suitable homes.`);
         }
         return aiPolishReply(`Perfect! You’re qualified up to about *£${finalQual.approvedForMaxRent}*/month.\nSay “show options” to see your top matches.`);
     }
@@ -292,9 +292,10 @@ export async function handleIncomingMessage(waNumber, text) {
             const pref = s.collected?.preferences || {};
 
             // rank and take top 3
-            console.log(rankProperties(props, pref, occ));
+            console.log(await rankWithHybrid(props, pref, occ));
 
-            const ranked = rankProperties(props, pref, occ).slice(0, 5);
+            const results = await rankWithHybrid(props, pref, occ);
+            const ranked = results.slice(0, 5);
 
             if (!ranked.length) {
                 return `I couldn’t find close matches in that budget/occupancy.\nWould you like me to broaden the budget by £100 and try again?`;
@@ -344,7 +345,7 @@ export async function handleIncomingMessage(waNumber, text) {
             await s.save();
 
             const when = new Date(startISO).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "long", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-            return `All set — your viewing has been *rescheduled* to *${when}*.`;
+            return `All set - your viewing has been *rescheduled* to *${when}*.`;
         }
 
         // CREATE new event

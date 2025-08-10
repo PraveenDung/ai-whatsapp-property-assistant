@@ -130,3 +130,21 @@ export async function aiPolishReply(text, context = "You are a warm, professiona
     return text;
   }
 }
+
+export async function aiRerank(userPref, candidates) {
+  const client = getClient();
+  if (!client) return null;
+
+  const prompt = [
+    { role: "system", content: "You score rental listings for fit (0–100). Be consistent and concise JSON only." },
+    { role: "user", content:
+      "User preferences:\n" + JSON.stringify(userPref, null, 2) +
+      "\n\nListings (array of {id, rent, beds, area, furnished, garden, parking, pets, description}):\n" +
+      JSON.stringify(candidates, null, 2) +
+      "\n\nReturn JSON: [{id:string, ai_score:number}] with scores 0–100." }
+  ];
+
+  const r = await client.chat.completions.create({ model: MODEL, messages: prompt, temperature: 0.2 });
+  const raw = r.choices?.[0]?.message?.content || "[]";
+  try { return JSON.parse(raw); } catch { return null; }
+}
