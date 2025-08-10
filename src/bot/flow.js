@@ -6,7 +6,7 @@ import { rankProperties } from "../services/ranker.js";
 import { propertyCard } from "../services/formatters.js";
 import { Booking } from "../models/Booking.js";
 import { getAvailableSlots, createViewing, updateViewing, cancelViewing } from "../services/calendarService.js";
-
+import { aiExtract, aiPolishReply } from "../services/ai.js";
 
 /**
  * Utility to safely create or fetch a session by WhatsApp number.
@@ -85,54 +85,85 @@ export async function handleIncomingMessage(waNumber, text) {
 
     // 2) CONTACT -> store name/email
     if (s.intent === "qualify_contact") {
-        const parts = msg.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-        if (parts.length < 2) {
-            return `Please send: *Full Name, Email*\nExample: Jane Smith, jane@example.com`;
+        // AI-first
+        const ai = await aiExtract("qualify_contact", msg);
+        let fullName = ai?.full_name || null;
+        let email = ai?.email || null;
+
+        // Fallback regex if AI absent/failed
+        if (!fullName || !email) {
+            const parts = msg.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+            const looksLikeEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e || "");
+            if (parts.length >= 2 && looksLikeEmail(parts[1])) {
+                fullName = fullName || parts[0];
+                email = email || parts[1];
+            }
         }
-        const [fullName, email] = parts;
+        if (!fullName || !email) {
+            const raw = `Please share your *full name* and *email*. Example: Jane Smith, jane@example.com`;
+            return aiPolishReply(raw);
+        }
         s.collected.contact = { fullName, email };
         s.intent = "qualify_occupancy";
         await s.save();
-        return `Thanks, ${fullName}! 👋\nHow many people will live in the property, and what’s the relationship (single/couple/family/friends)?`;
+        return aiPolishReply(`Thanks, ${fullName}! 👋\nHow many people will live in the property, and what's the relationship (single/couple/family/friends)?`);
     }
 
     // 3) OCCUPANCY -> store count + relationship
     if (s.intent === "qualify_occupancy") {
-        // Pull the first number we see as the count, fallback to 1
-        const countMatch = msg.match(/(\d+)/);
-        const count = countMatch ? Number(countMatch[1]) : 1;
-        s.collected.occupancy = { count, relationship: msg };
+        const ai = await aiExtract("qualify_occupancy", msg);
+        let count = ai?.occupants_count ?? null;
+        let relationship = ai?.relationship || msg;
+
+        // fallback to first number
+        if (!count) {
+            const m = msg.match(/(\d+)/);
+            if (m) count = Number(m[1]);
+        }
+        if (!count || count < 1 || count > 12) {
+            return aiPolishReply(`Please send occupants count and relationship. Example: *2, couple*`);
+        }
+
+        s.collected.occupancy = { count, relationship };
         s.intent = "qualify_timeline";
         await s.save();
-        return `Got it. When would you like to move in, and do you have a notice period to serve?`;
+        return aiPolishReply(`Got it. When would you like to move in, and do you have a notice period to serve?`);
     }
 
     // 4) TIMELINE -> store desired move-in + notice info
     if (s.intent === "qualify_timeline") {
-        s.collected.timeline = { desiredMoveIn: msg, noticeNeeded: msg };
+        const ai = await aiExtract("qualify_timeline", msg);
+        s.collected.timeline = {
+            desiredMoveIn: ai?.desired_move_in || msg,
+            noticeNeeded: ai?.notice_period || msg
+        };
         s.intent = "qualify_legal";
         await s.save();
-        return `A quick legal check: Do you have *Right to Rent* in the UK? (yes/no)`;
+        return aiPolishReply(`A quick legal check: do you have *Right to Rent* in the UK? (yes/no)`);
     }
 
     // 5) LEGAL -> store rightToRent
     if (s.intent === "qualify_legal") {
-        const yes = /^y/i.test(msg);
-        s.collected.legal = { rightToRent: yes };
+        const ai = await aiExtract("qualify_legal", msg);
+        let right = typeof ai?.right_to_rent === "boolean" ? ai.right_to_rent : /^y/i.test(msg);
+        s.collected.legal = { rightToRent: right };
         s.intent = "qualify_employment";
         await s.save();
-        return `Thanks. Could you share your *employment type* (permanent / temporary / self-employed / unemployed), *job title*, *gross annual income* (before tax), and *months in current role*?\nExample: permanent, Software Engineer, 36000, 8`;
+        return aiPolishReply(`Thanks. Please send: *employment type*, *job title*, *gross annual income* (before tax), *months in current role*.\nExample: permanent, Software Engineer, 36000, 8`);
     }
 
     // 6) EMPLOYMENT -> parse and store (type, title, income, months)
     if (s.intent === "qualify_employment") {
-        // Expect a CSV-ish line: "permanent, Software Engineer, 36000, 8"
-        const parts = msg.split(/[,\n]/).map(x => x.trim());
-        // Handle short inputs gracefully
-        const employmentType = (parts[0] || "").toLowerCase();
-        const jobTitle = parts[1] || "";
-        const gross = Number(parts[2] || 0);
-        const months = Number(parts[3] || 0);
+        const ai = await aiExtract("qualify_employment", msg);
+        const employmentType = (ai?.employment_type || "").toLowerCase();
+        const jobTitle = ai?.job_title || "";
+        const gross = Number(ai?.gross_annual_income || 0);
+        const months = Number(ai?.months_in_current_role || 0);
+
+        const validType = ["permanent", "temporary", "self-employed", "unemployed"].includes(employmentType);
+        if (!validType || !Number.isFinite(gross) || gross <= 0 || !Number.isFinite(months)) {
+            return aiPolishReply(`Please send details like:\n*permanent, Software Engineer, 36000, 8*`);
+        }
 
         s.collected.employment = {
             employmentType,
@@ -141,86 +172,79 @@ export async function handleIncomingMessage(waNumber, text) {
             monthsInCurrentRole: months
         };
 
-        // We’ll gather preferences next
+        const prelim = qualifyTenant(
+            { employment: s.collected.employment, legal: s.collected.legal, occupancy: s.collected.occupancy }
+        );
+        s.qualification = prelim;
         s.intent = "collect_preferences";
         await s.save();
 
-        // Compute a preliminary qualification to set expectations (max affordable rent)
-        const prelim = qualifyTenant({ employment: s.collected.employment, legal: s.collected.legal, occupancy: s.collected.occupancy });
-        s.qualification = prelim;
-        await s.save();
-
         if (prelim.status === "rejected") {
-            const maxHint = Math.floor((s.collected.employment?.grossAnnualIncome || 0) / 36);
-            return `Thank you for the info. Unfortunately, based on our criteria we can’t proceed right now.\nReason: ${prelim.reason}\nIf you’d like, I can still show options around *£${maxHint}*/month if that helps your search.`;
+            const maxHint = Math.floor(gross / 36);
+            return aiPolishReply(
+                `Thanks for the info. Based on our criteria we can’t proceed.\nReason: ${prelim.reason}\nIf helpful, we can look around *£${maxHint}*/month instead.\nPlease share your preferences next: max rent, bedrooms, areas, and must-haves.`
+            );
         }
-
         if (prelim.status === "followup") {
-            return `Thanks! Quick note: ${prelim.reason}. We can proceed while documents are confirmed.\n\nLastly, please share your *preferences*:\n• Max monthly rent\n• Bedrooms\n• Preferred areas (comma-separated)\n• Must-haves: parking/garden/furnished/unfurnished, pets?\nExample:\n800, 2, Stoneygate;Clarendon Park, parking,garden,unfurnished,no-pets`;
+            return aiPolishReply(
+                `Thanks! Note: ${prelim.reason}. We can proceed while documents are confirmed.\nNow your *preferences*: max rent, bedrooms, areas, and must-haves (parking/garden/furnished/unfurnished, pets?).`
+            );
         }
-
-        // approved
-        return `Brilliant! you meet our criteria so far. 🎉\nNow, your *preferences* please:\n• Max monthly rent\n• Bedrooms\n• Preferred areas (comma-separated)\n• Must-haves: parking/garden/furnished/unfurnished, pets?\nExample:\n800, 2, Stoneygate;Clarendon Park, parking,garden,unfurnished,no-pets`;
+        return aiPolishReply(
+            `Brilliant—you meet our criteria so far. 🎉\nPlease share your *preferences*: max rent, bedrooms, areas, and must-haves (parking/garden/furnished/unfurnished, pets?).`
+        );
     }
 
     // 7) PREFERENCES -> store and finish qualification step
     if (s.intent === "collect_preferences") {
-        // Example input:
-        // "800, 2, Stoneygate;Clarendon Park, parking,garden,unfurnished,no-pets"
-        // We’ll parse flexibly—spaces or semicolons are fine for areas.
-        const chunks = msg.split("\n").join(",").split(",").map(x => x.trim()).filter(Boolean);
+        const ai = await aiExtract("collect_preferences", msg);
 
-        // Pick sensible defaults if some fields are missing.
-        const maxRent = Number(chunks[0] || 0);
-        const bedrooms = Number(chunks[1] || 0);
-
-        // Areas may be in chunk[2] (single) or semicolon-separated—normalize to array
-        let areasRaw = chunks[2] || "";
-        let areas = areasRaw.split(";").map(x => x.trim()).filter(Boolean);
-        if (!areas.length && areasRaw) areas = [areasRaw];
-
-        // Features may span the remaining chunks
-        const featuresStr = chunks.slice(3).join(",").toLowerCase();
+        const maxRent = Number(ai?.max_rent || 0);
+        const bedrooms = Number(ai?.bedrooms || 0);
+        const areas = Array.isArray(ai?.areas) ? ai.areas.filter(Boolean) : [];
+        const f = ai?.features || {};
         const furnished =
-            featuresStr.includes("unfurnished") ? "unfurnished" :
-                featuresStr.includes("furnished") ? "furnished" : "either";
+            f?.furnished === "furnished" || f?.furnished === "unfurnished"
+                ? f.furnished
+                : "either";
 
-        const prefs = {
+        if (!Number.isFinite(maxRent) || maxRent <= 0 || !Number.isFinite(bedrooms) || bedrooms <= 0) {
+            return aiPolishReply(
+                `Please send preferences like:\n*800, 2, Stoneygate;Clarendon Park, parking,garden,unfurnished,no-pets*`
+            );
+        }
+
+        s.collected.preferences = {
             maxRent,
             bedrooms,
             areas,
             features: {
-                parking: featuresStr.includes("parking"),
-                garden: featuresStr.includes("garden"),
+                parking: !!f?.parking,
+                garden: !!f?.garden,
                 furnished,
-                pets: featuresStr.includes("pets") && !featuresStr.includes("no-pets")
+                pets: !!f?.pets
             }
         };
 
-        s.collected.preferences = prefs;
-
-        // Finalize qualification up to a max rent (we’ll verify against specific property rent in the next step)
         const finalQual = qualifyTenant(
             { employment: s.collected.employment, legal: s.collected.legal, occupancy: s.collected.occupancy },
-            prefs.maxRent || undefined
+            maxRent
         );
         s.qualification = finalQual;
-
-        // Move to the next phase (search) for the next step of the build
         s.intent = "search";
         await s.save();
 
         if (finalQual.status === "rejected") {
-            const needed = (prefs.maxRent || 0) * 36;
-            return `Thanks for sharing your preferences. Unfortunately, your income would need to be at least £${needed.toLocaleString()} gross for a £${prefs.maxRent}/mo budget.\nWould you like me to suggest a budget that fits your current income?`;
+            const needed = maxRent * 36;
+            return aiPolishReply(
+                `Thanks for the details. For a £${maxRent}/mo budget, income needs to be at least £${needed.toLocaleString()} gross/year. ` +
+                `You can *reset* to try a different budget, or say “help”.`
+            );
         }
-
         if (finalQual.status === "followup") {
-            return `Great, I’ve saved your preferences. Note: ${finalQual.reason}.\nWhen you’re ready, say “show options” and I’ll share suitable homes.`;
+            return aiPolishReply(`Great — preferences saved. Note: ${finalQual.reason}. Say “show options” for suitable homes.`);
         }
-
-        // approved
-        return `Perfect! You’re qualified up to about *£${finalQual.approvedForMaxRent}*/month.\nSay “show options” and I’ll share the top matches next.`;
+        return aiPolishReply(`Perfect! You’re qualified up to about *£${finalQual.approvedForMaxRent}*/month.\nSay “show options” to see your top matches.`);
     }
 
     // 8) Search phase placeholder (we’ll implement ranking in the next step)
@@ -270,7 +294,7 @@ export async function handleIncomingMessage(waNumber, text) {
             // rank and take top 3
             console.log(rankProperties(props, pref, occ));
 
-            const ranked = rankProperties(props, pref, occ).slice(0, 3);
+            const ranked = rankProperties(props, pref, occ).slice(0, 5);
 
             if (!ranked.length) {
                 return `I couldn’t find close matches in that budget/occupancy.\nWould you like me to broaden the budget by £100 and try again?`;
