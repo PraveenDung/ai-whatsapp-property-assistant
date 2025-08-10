@@ -191,7 +191,7 @@ export async function handleIncomingMessage(waNumber, text) {
             );
         }
         return aiPolishReply(
-            `Brilliant—you meet our criteria so far. 🎉\nPlease share your *preferences*: max rent, bedrooms, areas, and must-haves (parking/garden/furnished/unfurnished, pets?).`
+            `Brilliant - you meet our criteria so far. 🎉\nPlease share your *preferences*: max rent, bedrooms, areas, and must-haves (parking/garden/furnished/unfurnished, pets?).`
         );
     }
 
