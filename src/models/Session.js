@@ -54,7 +54,8 @@ const SessionSchema = new mongoose.Schema(
       },
       reason: String,
       approvedForMaxRent: Number // if approved, we store what rent they qualify for (income/36)
-    }
+    },
+    lastRecommended: { type: [String], default: [] }, // store Ref IDs like ["P002","P010","P034"]
   },
   { timestamps: true }
 );

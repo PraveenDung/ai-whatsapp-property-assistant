@@ -1,0 +1,51 @@
+Property_ID,Property_Address,Number_of_Bedrooms,Monthly_Rent,Maximum_Occupants,Area,Garden,Driveway_Parking,Furnished,Property_Type,Closest_Train_Station,Move_In_Date,Pet_Friendly,Description
+P001,12 Victoria Street Leicester LE1 3BH,1,£650,1,City Centre,No,No,Furnished,Modern Apartment,Leicester Station,2025-08-01,No,Modern 1-bed apartment in city centre with contemporary fittings
+P002,45 Queens Road Leicester LE2 1WX,2,£750,3,Stoneygate,Yes,Yes,Unfurnished,Victorian Terrace,Leicester Station,2025-08-15,Yes,Beautiful Victorian 2-bed house with original features and garden
+P003,78 Narborough Road Leicester LE3 0BR,3,£850,5,Narborough Road,Yes,Yes,Furnished,Semi-Detached House,Narborough Station,2025-07-28,Yes,Spacious 3-bed family home with large garden and driveway
+P004,23 London Road Leicester LE2 0QS,1,£580,2,London Road,No,No,Furnished,Ground Floor Flat,Leicester Station,2025-09-01,No,Cosy 1-bed flat on popular London Road with local amenities
+P005,156 Belgrave Road Leicester LE4 5AT,2,£680,4,Belgrave,No,Yes,Unfurnished,Terraced House,Syston Station,2025-08-10,Yes,Traditional 2-bed terrace in vibrant Belgrave area
+P006,89 Uppingham Road Leicester LE5 4BP,3,£920,6,Evington,Yes,Yes,Unfurnished,Detached House,Leicester Station,2025-09-15,Yes,Large 3-bed detached house with beautiful garden and parking
+P007,34 Hinckley Road Leicester LE3 0RD,1,£595,1,West End,No,No,Furnished,Modern Flat,Narborough Station,2025-08-20,No,Stylish 1-bed flat in popular West End location
+P008,67 Woodgate Leicester LE3 5GE,2,£720,3,Braunstone,Yes,Yes,Furnished,End Terrace,Narborough Station,2025-07-30,Yes,Charming 2-bed end terrace with garden and parking space
+P009,145 Green Lane Road Leicester LE5 3TP,3,£880,5,Spinney Hills,Yes,Yes,Unfurnished,Semi-Detached,Leicester Station,2025-08-25,Yes,Family-friendly 3-bed semi with good schools nearby
+P010,28 Queens Park Way Leicester LE2 3FG,2,£795,3,Queens Park,Yes,No,Unfurnished,Victorian Conversion,Leicester Station,2025-09-05,No,Elegant 2-bed conversion in leafy Queens Park area
+P011,91 Melton Road Leicester LE4 6PN,1,£625,2,Rushey Mead,No,Yes,Furnished,Purpose Built Flat,Syston Station,2025-08-12,No,Modern 1-bed flat with parking in quiet residential area
+P012,203 Aylestone Road Leicester LE2 7QH,3,£900.00,6,Aylestone,Yes,Yes,Unfurnished,Victorian House,Leicester Station,2025-09-20,Yes,Stunning 3-bed Victorian house with period features
+P013,52 Birstall Road Leicester LE4 4DG,2,£975,4,Rushey Mead,Yes,Yes,Furnished,Modern Terrace,Syston Station,2025-08-05,Yes,Contemporary 2-bed terrace with modern kitchen
+P014,178 Evington Lane Leicester LE5 6DJ,1,£560,1,Evington,No,No,Furnished,Conversion Flat,Leicester Station,2025-08-30,No,Affordable 1-bed flat perfect for young professionals
+P015,83 Welford Road Leicester LE2 6BH,2,£760,3,Stoneygate,No,Yes,Unfurnished,Edwardian Terrace,Leicester Station,2025-09-10,Yes,Character 2-bed Edwardian terrace with period charm
+P016,126 Forest Road Leicester LE5 0QJ,3,£825,5,Clarendon Park,Yes,No,Unfurnished,Victorian Terrace,Leicester Station,2025-08-08,Yes,Spacious 3-bed Victorian terrace in trendy Clarendon Park
+P017,41 Tudor Road Leicester LE3 5HP,1,£615,2,New Parks,No,Yes,Furnished,Modern Apartment,Narborough Station,2025-09-12,No,Well-appointed 1-bed apartment with parking space
+P018,194 Groby Road Leicester LE3 9EG,2,£740,4,Blackbird Leys,Yes,Yes,Furnished,Semi-Detached,Narborough Station,2025-08-18,Yes,Family home with garden and excellent transport links
+P019,75 Catherine Street Leicester LE1 3DB,1,£670,1,Cultural Quarter,No,No,Furnished,Loft Apartment,Leicester Station,2025-09-01,No,Trendy loft apartment in vibrant Cultural Quarter
+P020,159 Saffron Lane Leicester LE2 6UL,3,£900,6,Saffron Lane,Yes,Yes,Unfurnished,Detached Bungalow,Leicester Station,2025-08-22,Yes,Rare 3-bed detached bungalow with large garden
+P021,87 Highfields Street Leicester LE2 1AD,1,£545,1,Highfields,No,No,Furnished,Student Flat,Leicester Station,2025-07-25,No,Budget-friendly 1-bed flat near university campus
+P022,142 Loughborough Road Leicester LE4 5LL,2,£695,3,Belgrave,Yes,Yes,Unfurnished,Mid Terrace,Syston Station,2025-08-28,Yes,Traditional 2-bed terrace with rear garden
+P023,63 Fosse Road South Leicester LE3 0LP,3,£865,5,West End,Yes,Yes,Furnished,Victorian Semi,Narborough Station,2025-09-08,Yes,Period 3-bed semi with bay windows and mature garden
+P024,198 Hinckley Road Leicester LE3 0RB,1,£620,2,West End,No,Yes,Furnished,Purpose Built,Narborough Station,2025-08-14,No,Modern 1-bed flat with allocated parking space
+P025,35 Shanklin Drive Leicester LE2 3QE,2,£785,4,Knighton,Yes,Yes,Unfurnished,Modern House,Leicester Station,2025-09-18,Yes,Contemporary 2-bed house in desirable Knighton area
+P026,116 Gipsy Lane Leicester LE4 6RG,3,£795,5,Northfields,Yes,No,Unfurnished,End Terrace,Syston Station,2025-08-06,Yes,Spacious 3-bed end terrace with front and rear gardens
+P027,72 East Park Road Leicester LE5 5HN,1,£590,1,Spinney Hills,No,No,Furnished,Conversion,Leicester Station,2025-09-25,No,Charming 1-bed conversion in popular East Leicester
+P028,231 Woodstock Street Leicester LE2 7NB,2,£775,3,Queens Park,No,Yes,Unfurnished,Victorian Terrace,Leicester Station,2025-08-19,Yes,Beautiful 2-bed Victorian terrace near Queens Park
+P029,48 Western Road Leicester LE3 0GA,3,£940,6,Westcotes,Yes,Yes,Furnished,Detached House,Narborough Station,2025-09-02,Yes,Executive 3-bed detached with double garage and garden
+P030,164 Narborough Road Leicester LE3 0BQ,1,£575,2,Narborough Road,No,No,Furnished,Above Shop Flat,Narborough Station,2025-08-11,No,Quirky 1-bed flat above shops with character features
+P031,93 Coleman Road Leicester LE5 4LE,2,£710,4,Evington,Yes,Yes,Unfurnished,Semi-Detached,Leicester Station,2025-09-14,Yes,Well-presented 2-bed semi with driveway and garden
+P032,27 Bede Street Leicester LE2 0RQ,1,£665,1,City Centre,No,No,Furnished,New Build Apartment,Leicester Station,2025-07-31,No,Luxury 1-bed new build with modern amenities
+P033,185 Glenhills Way Leicester LE2 3PA,3,£855,5,Oadby,Yes,Yes,Unfurnished,Modern Detached,Leicester Station,2025-08-27,Yes,Modern 3-bed detached in quiet cul-de-sac location
+P034,56 Tudor Close Leicester LE3 9DL,2,£730,3,New Parks,Yes,Yes,Furnished,Modern Terrace,Narborough Station,2025-09-06,Yes,Recently renovated 2-bed terrace with contemporary fittings
+P035,129 Saffron Road Leicester LE2 6UE,1,£605,2,Saffron Lane,No,Yes,Furnished,Ground Floor Maisonette,Leicester Station,2025-08-16,No,Spacious 1-bed maisonette with private entrance and parking
+P036,78 Hamilton Street Leicester LE2 1EQ,2,£765,4,Stoneygate,Yes,No,Unfurnished,Victorian Terrace,Leicester Station,2025-09-11,Yes,Period 2-bed terrace with original features and garden
+P037,212 Welford Road Leicester LE2 6BJ,3,£890,6,Stoneygate,Yes,Yes,Furnished,Victorian Semi,Leicester Station,2025-08-23,Yes,Impressive 3-bed Victorian semi with period details
+P038,44 Richmond Road Leicester LE2 2AD,1,£635,1,Highfields,No,No,Furnished,Studio Apartment,Leicester Station,2025-09-19,No,Compact 1-bed studio perfect for city living
+P039,167 Abbey Lane Leicester LE4 5QR,2,£690,3,Abbey Lane,Yes,Yes,Unfurnished,1930s Semi,Syston Station,2025-08-09,Yes,Character 2-bed 1930s semi with bay window and garden
+P040,85 Scraptoft Lane Leicester LE5 1HU,3,£915,5,Thurnby Lodge,Yes,Yes,Unfurnished,Modern Detached,Leicester Station,2025-09-22,Yes,Executive 3-bed detached with double garage and large garden
+P041,121 Braunstone Gate Leicester LE3 5LH,1,£555,1,Braunstone,No,No,Furnished,Flat Above Shops,Narborough Station,2025-08-13,No,Budget 1-bed flat with local amenities on doorstep
+P042,39 Eastleigh Road Leicester LE5 6HF,2,£725,4,Evington,Yes,Yes,Furnished,Modern Semi,Leicester Station,2025-09-07,Yes,Well-maintained 2-bed semi with off-road parking
+P043,174 Groby Road Leicester LE3 9FH,3,£875,6,Blackbird Leys,Yes,Yes,Unfurnished,Edwardian House,Narborough Station,2025-08-26,Yes,Characterful 3-bed Edwardian house with mature garden
+P044,62 Glenfield Road Leicester LE3 6DN,1,£585,2,Glenfield,No,Yes,Furnished,Modern Flat,Narborough Station,2025-09-16,No,Contemporary 1-bed flat with parking near local shops
+P045,136 Aikman Avenue Leicester LE2 3LJ,2,£800,3,Leicester Forest East,Yes,No,Unfurnished,Detached Bungalow,Leicester Station,2025-08-21,Yes,Unique 2-bed detached bungalow with large front garden
+P046,91 Clarendon Park Road Leicester LE2 3AE,3,£945,5,Clarendon Park,Yes,Yes,Furnished,Victorian Terrace,Leicester Station,2025-09-13,Yes,Stunning 3-bed Victorian terrace in highly sought-after area
+P047,28 Humberstone Road Leicester LE5 3AP,1,£610,1,Humberstone,No,No,Furnished,Purpose Built,Leicester Station,2025-08-17,No,Modern 1-bed flat with good transport connections
+P048,203 Narborough Road Leicester LE3 0PA,2,£745,4,Narborough Road,No,Yes,Unfurnished,Victorian Conversion,Narborough Station,2025-09-09,Yes,Converted 2-bed Victorian property with character
+P049,75 Green Lane Road Leicester LE5 3TE,3,£820,5,Spinney Hills,Yes,Yes,Furnished,Semi-Detached,Leicester Station,2025-08-24,Yes,Family-friendly 3-bed semi near excellent schools
+P050,149 Aylestone Road Leicester LE2 7QG,2,£770,3,Aylestone,Yes,No,Unfurnished,Edwardian Terrace,Leicester Station,2025-09-17,Yes,Beautiful 2-bed Edwardian terrace with period charm and garden

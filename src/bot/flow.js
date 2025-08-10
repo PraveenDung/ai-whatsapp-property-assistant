@@ -1,20 +1,17 @@
 
 import { Session } from "../models/Session.js";
 import { qualifyTenant } from "../services/qualificationService.js";
+import { allProperties } from "../services/propertyService.js";
+import { rankProperties } from "../services/ranker.js";
+import { propertyCard } from "../services/formatters.js";
 
 /**
  * Utility to safely create or fetch a session by WhatsApp number.
  */
-// async function getOrCreateSession(waNumber) {
-//   let s = await Session.findOne({ waNumber });
-//   if (!s) s = await Session.create({ waNumber, intent: "start" });
-//   return s;
-// }
-
-// helper: remove any existing session for a number (hard reset)
-async function hardResetSession(waNumber) {
-    await Session.deleteOne({ waNumber });              // nuke old state
-    return Session.create({ waNumber, intent: "start" }); // fresh doc
+async function getOrCreateSession(waNumber) {
+    let s = await Session.findOne({ waNumber });
+    if (!s) s = await Session.create({ waNumber, intent: "start" });
+    return s;
 }
 
 /**
@@ -24,18 +21,10 @@ async function hardResetSession(waNumber) {
 export async function handleIncomingMessage(waNumber, text) {
     const botName = process.env.BOT_DISPLAY_NAME || "Praveen - Tranquility Homes";
     const msg = (text || "").trim();
-    //   const s = await getOrCreateSession(waNumber);
-
-    // NEW: hard reset keywords (case-insensitive)
-    if (/^(reset|restart|start over)\b/i.test(msg)) {
-        const s = await hardResetSession(waNumber);
-        return `All set — starting fresh. I’m ${botName}. 👋\nPlease share your *full name* and *email address*.\nExample: Jane Smith, jane@example.com`;
-    }
+    const s = await getOrCreateSession(waNumber);
 
     // Allow user to restart at any time
     if (/^start\b/i.test(msg)) {
-        const s = (await Session.findOne({ waNumber }))
-            || (await Session.create({ waNumber, intent: "start" })); // only creates if missing
         s.intent = "start";
         await s.save();
     }
@@ -188,12 +177,33 @@ export async function handleIncomingMessage(waNumber, text) {
     }
 
     // 8) Search phase placeholder (we’ll implement ranking in the next step)
+
     if (s.intent === "search") {
-        // user might say “show options” too early (we’ll add real results next)
+        // user explicitly asks to see options
         if (/show options|options|search/i.test(msg)) {
-            return `Awesome! I’m ready to find properties for you. In the next step, I’ll plug in the dataset and show your top matches.`;
+            const props = allProperties();
+            const occ = s.collected?.occupancy?.count || 1;
+            const pref = s.collected?.preferences || {};
+
+            // rank and take top 3
+            console.log(rankProperties(props, pref, occ));
+            
+            const ranked = rankProperties(props, pref, occ).slice(0, 3);
+
+            if (!ranked.length) {
+                return `I couldn’t find close matches in that budget/occupancy.\nWould you like me to broaden the budget by £100 and try again?`;
+            }
+
+            // remember which we sent (for booking later)
+            s.lastRecommended = ranked.map(r => r.p.Property_ID);
+            await s.save();
+
+            const cards = ranked.map(r => propertyCard(r.p)).join(`\n\n—\n\n`);
+            return `Here are your *top matches*:\n\n${cards}\n\nReply with the *Ref* (e.g., P002) if you want me to note your interest. (Booking comes next.)`;
         }
-        return `You’re all set. Say “show options” whenever you’d like to see matching homes.`;
+
+        // nudge if they typed something else
+        return `Say “show options” to see your top matches, or *reset* to start over.`;
     }
 
     // Fallback
