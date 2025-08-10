@@ -1,5 +1,7 @@
 import express from "express";
 import { sendText } from "../services/whatsappCloud.js";
+import { handleIncomingMessage } from "../bot/flow.js";
+
 
 export const whatsappCloudRouter = express.Router();
 
@@ -46,13 +48,7 @@ whatsappCloudRouter.post("/", async (req, res) => {
     const from = msg.from; 
     const body = msg.text?.body || ""; // the message text the user sent
 
-    const botName = process.env.BOT_DISPLAY_NAME || "Praveen - Tranquility Homes";
-
-    // Build a friendly echo (we'll replace this with the qualification flow in next step)
-    const reply =
-      `Hi, I’m ${botName}! 👋\n` +
-      `You said: “${body}”.\n` +
-      `I’m all set. Next, I’ll ask a few quick questions to match you with properties.`;
+    const reply = await handleIncomingMessage(from, body);
 
     // Send the reply
     await sendText(from, reply);
